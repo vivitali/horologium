@@ -139,6 +139,16 @@ func TestRun_SendsPollWithIdea(t *testing.T) {
 	}
 }
 
+func TestRun_LatePollIdeaWindowStillStartsOnMeetupFriday(t *testing.T) {
+	i := &fakeIdeas{idea: "x"}
+	if res := Run(context.Background(), deps(&fakeBot{}, &memStore{}, i), tick(2026, 10, 27)); res.Step != "send_poll" {
+		t.Fatalf("res=%+v", res)
+	}
+	if !i.in.From.Equal(d(2026, 10, 30)) {
+		t.Errorf("From = %v, want the meetup Friday", i.in.From)
+	}
+}
+
 func TestRun_SendsPollWithoutIdeaOnGeneratorError(t *testing.T) {
 	b, s := &fakeBot{}, &memStore{}
 	res := Run(context.Background(), deps(b, s, &fakeIdeas{err: errors.New("down")}), tick(2026, 10, 24))
