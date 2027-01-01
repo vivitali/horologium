@@ -8,7 +8,7 @@ Lambdas driven by EventBridge. No inbound HTTP anywhere.
 | Binary | Lambda | Bot | Does |
 |---|---|---|---|
 | `cmd/lambda` | `winnipeg-tech-events` | events bot | weekly digest (`events`), monthly annual-events scrape (`scrape_annual`) |
-| `cmd/meetup` | `winnipeg-meetup-bot` | meetup bot | daily tick: last-weekend poll (S-7), stopPoll + summary + pin (S-3) |
+| `cmd/meetup` | `winnipeg-meetup-bot` | meetup bot | daily tick: last-weekend poll (S-7), stopPoll + summary + pin (S-2, Thu); tick 23:00 UTC |
 
 `cmd/cli` runs any of them locally; `cmd/server` is the local web UI.
 

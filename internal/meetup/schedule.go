@@ -27,8 +27,10 @@ func (w Weekend) Key() string { return w.Sat.Format("2006-01") }
 // and people can't tell whether "Saturday" means this one or the next.
 func (w Weekend) PollDay() time.Time { return w.Sat.AddDate(0, 0, -7) }
 
-// SummaryDay is when the poll closes and the summary posts: 3 days before Saturday.
-func (w Weekend) SummaryDay() time.Time { return w.Sat.AddDate(0, 0, -3) }
+// SummaryDay is when the poll closes and the summary posts: the Thursday
+// before. The tick runs at 5-6pm local, so a Friday-evening win still gets
+// a day's notice.
+func (w Weekend) SummaryDay() time.Time { return w.Sat.AddDate(0, 0, -2) }
 
 // Phase is where the month's flow currently stands.
 type Phase string
