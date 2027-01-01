@@ -76,8 +76,8 @@ func handle(ctx context.Context, evt Event) (res meetup.Result, err error) {
 	}, now), nil
 }
 
-// resolveNow returns time.Now, or 09:00 local on the overridden date so the
-// tick lands on the same civil day it would in production (14:00 UTC).
+// resolveNow returns time.Now, or 17:00 local on the overridden date, close
+// to the production tick (23:00 UTC).
 func resolveNow(date string, loc *time.Location) (time.Time, error) {
 	if date == "" {
 		return time.Now(), nil
@@ -86,5 +86,5 @@ func resolveNow(date string, loc *time.Location) (time.Time, error) {
 	if err != nil {
 		return time.Time{}, fmt.Errorf("bad date %q (want YYYY-MM-DD): %w", date, err)
 	}
-	return d.Add(9 * time.Hour), nil
+	return d.Add(17 * time.Hour), nil
 }

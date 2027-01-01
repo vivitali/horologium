@@ -187,11 +187,12 @@ create_or_update_rule "$RULE_ANNUAL" \
     "Monthly refresh of curated annual events" \
     "$FUNCTION_NAME"
 
-# Daily 14:00 UTC (08:00/09:00 Winnipeg). The meetup bot decides in code
-# whether today is a poll day (last Saturday - 7), a summary day (- 3),
+# Daily 23:00 UTC (17:00 CST / 18:00 CDT Winnipeg), so the Thursday summary
+# lands after work. The meetup bot decides in code whether today is a poll
+# day (last Saturday - 7), a summary day (- 2),
 # or nothing.
 create_or_update_rule "$RULE_MEETUP" \
-    "cron(0 14 * * ? *)" \
+    "cron(0 23 * * ? *)" \
     '{}' \
     "Daily tick for the monthly meetup poll bot" \
     "$MEETUP_FUNCTION_NAME"
