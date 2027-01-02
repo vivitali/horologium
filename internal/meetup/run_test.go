@@ -97,9 +97,9 @@ func deps(b *fakeBot, s *memStore, i *fakeIdeas) Deps {
 	return Deps{Bot: b, Store: s, Ideas: i, BotToken: "tok", ChatID: "-100", Loc: wpg, Sleep: func(time.Duration) {}, EventMonth: func() bool { return false }}
 }
 
-// 23:00 UTC (the production tick) on the given Winnipeg date.
+// 16:00 UTC (the production tick) on the given Winnipeg date.
 func tick(y int, m time.Month, day int) time.Time {
-	return time.Date(y, m, day, 23, 0, 0, 0, time.UTC)
+	return time.Date(y, m, day, 16, 0, 0, 0, time.UTC)
 }
 
 func TestRun_Noop_BeforeWindow(t *testing.T) {
@@ -134,18 +134,18 @@ func TestRun_SendsPollWithIdea(t *testing.T) {
 	if len(i.in.PastIdeas) != 1 || i.in.PastIdeas[0] != "old" {
 		t.Errorf("generator should see previous ideas: %+v", i.in)
 	}
-	if !i.in.From.Equal(d(2026, 10, 30)) || !i.in.To.Equal(d(2026, 11, 15)) {
-		t.Errorf("idea window should be meetup Fri..Sun+14d: %v..%v", i.in.From, i.in.To)
+	if !i.in.From.Equal(d(2026, 10, 30).Add(13*time.Hour)) || !i.in.To.Equal(d(2026, 11, 15)) {
+		t.Errorf("idea window should be meetup Fri 1pm..Sun+14d: %v..%v", i.in.From, i.in.To)
 	}
 }
 
 func TestRun_LatePollIdeaWindowStillStartsOnMeetupFriday(t *testing.T) {
 	i := &fakeIdeas{idea: "x"}
-	if res := Run(context.Background(), deps(&fakeBot{}, &memStore{}, i), tick(2026, 10, 27)); res.Step != "send_poll" {
+	if res := Run(context.Background(), deps(&fakeBot{}, &memStore{}, i), tick(2026, 10, 29)); res.Step != "send_poll" { // last poll-window day
 		t.Fatalf("res=%+v", res)
 	}
-	if !i.in.From.Equal(d(2026, 10, 30)) {
-		t.Errorf("From = %v, want the meetup Friday", i.in.From)
+	if !i.in.From.Equal(d(2026, 10, 30).Add(13 * time.Hour)) {
+		t.Errorf("From = %v, want 1pm on the meetup Friday", i.in.From)
 	}
 }
 
@@ -182,7 +182,7 @@ func polledState() State {
 
 func TestRun_SummarizesAndPins(t *testing.T) {
 	b, s := &fakeBot{counts: []int{1, 5, 2, 0, 3}}, &memStore{st: polledState()}
-	res := Run(context.Background(), deps(b, s, &fakeIdeas{}), tick(2026, 10, 29))
+	res := Run(context.Background(), deps(b, s, &fakeIdeas{}), tick(2026, 10, 30))
 	if !res.Success || res.Step != "summarize" || res.Winner != "☕ sat" {
 		t.Fatalf("res=%+v", res)
 	}
@@ -199,7 +199,7 @@ func TestRun_SummarizesAndPins(t *testing.T) {
 
 func TestRun_SummarySkipsWhenBelowThreshold(t *testing.T) {
 	b, s := &fakeBot{counts: []int{1, 3, 2, 0, 3}}, &memStore{st: polledState()}
-	res := Run(context.Background(), deps(b, s, &fakeIdeas{}), tick(2026, 10, 29))
+	res := Run(context.Background(), deps(b, s, &fakeIdeas{}), tick(2026, 10, 30))
 	if !res.Success || res.Winner != "" || b.pinned != 0 {
 		t.Errorf("res=%+v pinned=%d", res, b.pinned)
 	}
@@ -213,7 +213,7 @@ func TestRun_SummarySkipsWhenBelowThreshold(t *testing.T) {
 
 func TestRun_PinFailureIsNotFatal(t *testing.T) {
 	b, s := &fakeBot{counts: []int{0, 4, 0, 0, 0}, pinErr: errors.New("not admin")}, &memStore{st: polledState()}
-	res := Run(context.Background(), deps(b, s, &fakeIdeas{}), tick(2026, 10, 29))
+	res := Run(context.Background(), deps(b, s, &fakeIdeas{}), tick(2026, 10, 30))
 	if !res.Success || s.st.Phase != PhaseDone {
 		t.Errorf("res=%+v state=%+v", res, s.st)
 	}
@@ -221,7 +221,7 @@ func TestRun_PinFailureIsNotFatal(t *testing.T) {
 
 func TestRun_StopPollErrorKeepsPolledPhase(t *testing.T) {
 	b, s := &fakeBot{stopErr: errors.New("tg down")}, &memStore{st: polledState()}
-	res := Run(context.Background(), deps(b, s, &fakeIdeas{}), tick(2026, 10, 29))
+	res := Run(context.Background(), deps(b, s, &fakeIdeas{}), tick(2026, 10, 30))
 	if res.Success || s.puts != 0 || s.st.Phase != PhasePolled {
 		t.Errorf("res=%+v state=%+v", res, s.st)
 	}
@@ -269,7 +269,7 @@ func TestRun_PollSent_StateWriteFailsAlertsGroup(t *testing.T) {
 func TestRun_Summary_SendFailureThenResumeWithoutSecondStop(t *testing.T) {
 	// First tick: stopPoll ok, sendMessage fails -> phase stopped, counts saved.
 	b, s := &fakeBot{counts: []int{0, 5, 0, 0, 1}, sendErr: errors.New("tg down")}, &memStore{st: polledState()}
-	res := Run(context.Background(), deps(b, s, &fakeIdeas{}), tick(2026, 10, 29))
+	res := Run(context.Background(), deps(b, s, &fakeIdeas{}), tick(2026, 10, 30))
 	if res.Success || s.st.Phase != PhaseStopped || len(s.st.Counts) != 5 {
 		t.Fatalf("first tick: res=%+v state=%+v", res, s.st)
 	}
@@ -343,7 +343,7 @@ func TestRun_TestMode_StoppedState(t *testing.T) {
 	b, s = &fakeBot{}, &memStore{st: stoppedState()}
 	d = deps(b, s, &fakeIdeas{})
 	d.TestMode = true
-	res = Run(context.Background(), d, tick(2026, 10, 29))
+	res = Run(context.Background(), d, tick(2026, 10, 30))
 	if !res.Success || res.Step != "summarize" || res.Month != "2026-10" || len(b.calls) != 0 || s.puts != 0 {
 		t.Errorf("resumable: res=%+v calls=%v puts=%d", res, b.calls, s.puts)
 	}
@@ -373,7 +373,7 @@ func TestRun_StoppedWithoutCountsFailsWithoutSecondStop(t *testing.T) {
 	st := polledState()
 	st.Phase = PhaseStopped
 	b, s := &fakeBot{}, &memStore{st: st}
-	res := Run(context.Background(), deps(b, s, &fakeIdeas{}), tick(2026, 10, 29))
+	res := Run(context.Background(), deps(b, s, &fakeIdeas{}), tick(2026, 10, 30))
 	if res.Success || len(b.calls) != 0 {
 		t.Errorf("res=%+v calls=%v", res, b.calls)
 	}
@@ -381,8 +381,16 @@ func TestRun_StoppedWithoutCountsFailsWithoutSecondStop(t *testing.T) {
 
 func TestRun_StopSucceedsWriteFailsAlerts(t *testing.T) {
 	b, s := &fakeBot{counts: []int{0, 4, 0, 0, 0}}, &memStore{st: polledState(), putErr: errors.New("ssm down")}
-	res := Run(context.Background(), deps(b, s, &fakeIdeas{}), tick(2026, 10, 29))
+	res := Run(context.Background(), deps(b, s, &fakeIdeas{}), tick(2026, 10, 30))
 	if res.Success || !strings.Contains(b.sentText, "closed but state write failed") {
+		t.Errorf("res=%+v sent=%q", res, b.sentText)
+	}
+}
+
+func TestRun_SummaryPostedWriteFailsAlerts(t *testing.T) {
+	b, s := &fakeBot{}, &memStore{st: stoppedState(), putErr: errors.New("ssm down")}
+	res := Run(context.Background(), deps(b, s, &fakeIdeas{}), tick(2026, 10, 30))
+	if res.Success || !strings.Contains(b.sentText, "summary posted but state write failed") {
 		t.Errorf("res=%+v sent=%q", res, b.sentText)
 	}
 }
@@ -401,13 +409,13 @@ func TestRun_SummaryShowsIdeaDetailsOnlyWhenIdeaWins(t *testing.T) {
 	st := polledState()
 	st.IdeaDetails = "Pool hall on Osborne, $10/hour."
 	b, s := &fakeBot{counts: []int{0, 1, 0, 5, 0}}, &memStore{st: st}
-	res := Run(context.Background(), deps(b, s, &fakeIdeas{}), tick(2026, 10, 29))
+	res := Run(context.Background(), deps(b, s, &fakeIdeas{}), tick(2026, 10, 30))
 	if !res.Success || res.Winner != "🤖 AI pick: idea" || !strings.Contains(b.sentText, "Pool hall on Osborne") {
 		t.Errorf("idea win: res=%+v text=%q", res, b.sentText)
 	}
 	st.IdeaDetails = "Pool hall on Osborne, $10/hour."
 	b, s = &fakeBot{counts: []int{0, 5, 0, 1, 0}}, &memStore{st: st}
-	res = Run(context.Background(), deps(b, s, &fakeIdeas{}), tick(2026, 10, 29))
+	res = Run(context.Background(), deps(b, s, &fakeIdeas{}), tick(2026, 10, 30))
 	if !res.Success || res.Winner != "☕ sat" || strings.Contains(b.sentText, "Pool hall") {
 		t.Errorf("other win must not show details: res=%+v text=%q", res, b.sentText)
 	}
@@ -415,7 +423,8 @@ func TestRun_SummaryShowsIdeaDetailsOnlyWhenIdeaWins(t *testing.T) {
 
 func TestRun_PassesWindowedEventsToIdeaGenerator(t *testing.T) {
 	ev := &fakeEvents{events: []models.Event{
-		{Name: "Too early", StartTime: d(2026, 10, 29).Add(18 * time.Hour)}, // summary evening
+		{Name: "Too early", StartTime: d(2026, 10, 29).Add(18 * time.Hour)},    // Thursday evening
+		{Name: "Fri breakfast", StartTime: d(2026, 10, 30).Add(9 * time.Hour)}, // before the summary-day cutoff
 		{Name: "Tech Social", StartTime: d(2026, 10, 30).Add(18 * time.Hour), Venue: "Hub", URL: "https://x"},
 		{Name: "Too late", StartTime: d(2026, 11, 16)},
 	}}

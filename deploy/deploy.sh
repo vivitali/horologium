@@ -187,12 +187,14 @@ create_or_update_rule "$RULE_ANNUAL" \
     "Monthly refresh of curated annual events" \
     "$FUNCTION_NAME"
 
-# Daily 23:00 UTC (17:00 CST / 18:00 CDT Winnipeg), so the Thursday summary
-# lands after work. The meetup bot decides in code whether today is a poll
-# day (last Saturday - 7), a summary day (- 2),
+# Daily 16:00 UTC (10:00 CST / 11:00 CDT Winnipeg), so the Friday summary
+# lands mid-morning, plus a 17:00 UTC retry (11:00 CST / 12:00 CDT) so a failed
+# Friday tick still posts before the 1pm idea window and the evening slot
+# (phase state makes it a no-op otherwise). The meetup bot decides in code whether today is a poll
+# day (last Saturday - 7), a summary day (- 1),
 # or nothing.
 create_or_update_rule "$RULE_MEETUP" \
-    "cron(0 23 * * ? *)" \
+    "cron(0 16,17 * * ? *)" \
     '{}' \
     "Daily tick for the monthly meetup poll bot" \
     "$MEETUP_FUNCTION_NAME"

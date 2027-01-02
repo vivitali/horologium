@@ -50,13 +50,13 @@ func TestWeekend_KeyAndDays(t *testing.T) {
 	if !w.PollDay().Equal(d(2026, 10, 24)) || w.PollDay().Weekday() != time.Saturday {
 		t.Errorf("PollDay = %v", w.PollDay())
 	}
-	if !w.SummaryDay().Equal(d(2026, 10, 29)) || w.SummaryDay().Weekday() != time.Thursday {
+	if !w.SummaryDay().Equal(d(2026, 10, 30)) || w.SummaryDay().Weekday() != time.Friday {
 		t.Errorf("SummaryDay = %v", w.SummaryDay())
 	}
 }
 
 func TestNextStep(t *testing.T) {
-	w := LastWeekend(2026, time.October, wpg) // poll 24th, summary 29th, Sat 31st
+	w := LastWeekend(2026, time.October, wpg) // poll 24th, summary 30th, Sat 31st
 	cases := []struct {
 		name  string
 		today time.Time
@@ -66,15 +66,15 @@ func TestNextStep(t *testing.T) {
 		{"before window", d(2026, 10, 23), PhaseNew, StepNone},
 		{"poll day", d(2026, 10, 24), PhaseNew, StepSendPoll},
 		{"missed poll day, still before summary", d(2026, 10, 27), PhaseNew, StepSendPoll},
-		{"last poll-window day", d(2026, 10, 28), PhaseNew, StepSendPoll},
+		{"last poll-window day", d(2026, 10, 29), PhaseNew, StepSendPoll},
 		{"already polled mid-window", d(2026, 10, 25), PhasePolled, StepNone},
-		{"polled, day before summary", d(2026, 10, 28), PhasePolled, StepNone},
-		{"summary day", d(2026, 10, 29), PhasePolled, StepSummarize},
-		{"missed summary day", d(2026, 10, 30), PhasePolled, StepSummarize},
-		{"summary day but never polled", d(2026, 10, 29), PhaseNew, StepNone},
+		{"polled, day before summary", d(2026, 10, 29), PhasePolled, StepNone},
+		{"summary day", d(2026, 10, 30), PhasePolled, StepSummarize},
+		{"missed summary day", d(2026, 10, 31), PhasePolled, StepSummarize},
+		{"summary day but never polled", d(2026, 10, 30), PhaseNew, StepNone},
 		{"after Saturday", d(2026, 11, 1), PhasePolled, StepNone},
-		{"done", d(2026, 10, 29), PhaseDone, StepNone},
-		{"stopped is not a window decision", d(2026, 10, 29), PhaseStopped, StepNone},
+		{"done", d(2026, 10, 30), PhaseDone, StepNone},
+		{"stopped is not a window decision", d(2026, 10, 30), PhaseStopped, StepNone},
 	}
 	for _, c := range cases {
 		if got := NextStep(c.today, w, c.phase); got != c.want {
@@ -89,8 +89,8 @@ func TestDateOnly_UsesLocation(t *testing.T) {
 	if got := DateOnly(utc, wpg); !got.Equal(d(2026, 10, 20)) {
 		t.Errorf("got %v", got)
 	}
-	// 23:00 UTC (the production tick) on 29 Jan 2027 is 17:00 CST the same day.
-	utc = time.Date(2027, 1, 29, 23, 0, 0, 0, time.UTC)
+	// 16:00 UTC (the production tick) on 29 Jan 2027 is 10:00 CST the same day.
+	utc = time.Date(2027, 1, 29, 16, 0, 0, 0, time.UTC)
 	if got := DateOnly(utc, wpg); !got.Equal(d(2027, 1, 29)) {
 		t.Errorf("got %v", got)
 	}
