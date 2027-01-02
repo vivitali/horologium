@@ -76,6 +76,7 @@ Reply with exactly two parts, no quotes, no emoji:
 
 Rules for the option:
 - You may pick ANY date inside the given window, not only the meetup weekend.
+- On the first day of the window, start no earlier than 1pm.
 - If a list of real upcoming local events is given, pick one of them for the group to attend together (a tech meetup, talk, workshop, social, demo night, festival, market); a listed tech meetup or talk is fine even though it is seated. Keep its real name, date, start time, and venue. Only if every listed event is clearly unworkable for a group, come up with an activity of your own.
 - If no list is given, come up with an activity of your own, ideally on the meetup weekend. Do not invent dated events or festivals; pick a place that is open on that day.
 - Give an approximate start time, or a time range for a longer activity.

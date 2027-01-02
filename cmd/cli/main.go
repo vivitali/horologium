@@ -107,7 +107,7 @@ func runMeetup(ctx context.Context, cfg config.Config, date, stateFile string) m
 		if err != nil {
 			return meetup.Result{Error: "bad -date: " + err.Error()}
 		}
-		now = d.Add(17 * time.Hour) // near the production tick, 23:00 UTC
+		now = d.Add(10 * time.Hour) // near the production tick, 16:00 UTC
 	}
 
 	var store meetup.Store

@@ -99,7 +99,7 @@ func TestClaudeIdeas_Generate(t *testing.T) {
 		t.Errorf("model = %v, want the newest haiku from the models list", (*req)["model"])
 	}
 	body, _ := json.Marshal(*req)
-	for _, want := range []string{"Jan 29", "Jan 30", "Jan 31", "Fri Jan 29 to Sun Feb 14", "winter", "bowling", "Winnipeg", "Fri Jan 29 6:00pm Winnipeg Tech Social — The Hub (https://evt)"} {
+	for _, want := range []string{"Jan 29", "Jan 30", "Jan 31", "Fri Jan 29 to Sun Feb 14", "no earlier than 1pm", "winter", "bowling", "Winnipeg", "Fri Jan 29 6:00pm Winnipeg Tech Social — The Hub (https://evt)"} {
 		if !strings.Contains(string(body), want) {
 			t.Errorf("request missing %q:\n%s", want, body)
 		}

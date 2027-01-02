@@ -51,7 +51,7 @@ inbound path entirely.
 | Existing day-of-week poll | Absorbed and removed. |
 | Number of polls | One, multi-select, non-anonymous, Ukrainian. |
 | Anchor | S = last Saturday of the month. Fri = S-1, Sun = S+1. |
-| Schedule | Daily EventBridge tick at 23:00 UTC; code decides. Poll on S-7 (Saturday). Summary on S-2 (Thursday, 5–6pm local). |
+| Schedule | Daily EventBridge tick at 16:00 UTC; code decides. Poll on S-7 (Saturday). Summary on S-1 (Friday, 10–11am local). |
 | Winner | Most votes excluding "без мене". Tie → earliest option. Fewer than **4** votes → skip month. |
 | Summary | Posted as a message; pinned when there is a winner. |
 | AI idea | Newest `claude-haiku-*` from the Models API (fallback `claude-haiku-4-5`). Inputs: Winnipeg, the three dates, month/season, past ideas. Output: `<slot> — <activity>`, Ukrainian, short. Must not mention season or weather. On error the poll ships without it. |
@@ -61,7 +61,7 @@ inbound path entirely.
 ## Architecture
 
 ```
-EventBridge (daily 23:00 UTC) ──▶ Lambda winnipeg-meetup-bot (Go)
+EventBridge (daily 16:00 UTC) ──▶ Lambda winnipeg-meetup-bot (Go)
                                       │
                                       ├─ SSM /winnipeg-tech-events/meetup-state  (read/write)
                                       ├─ Anthropic API (claude-haiku-4-5)         (poll day only)
@@ -74,8 +74,8 @@ deleted by `deploy.sh`.
 
 ### Daily tick state machine
 
-All dates are civil dates in `America/Winnipeg`. The tick at 23:00 UTC is
-17:00 or 18:00 local, so "today" is unambiguous.
+All dates are civil dates in `America/Winnipeg`. The tick at 16:00 UTC is
+10:00 or 11:00 local, so "today" is unambiguous.
 
 ```
 today  = now in America/Winnipeg, truncated to date
@@ -84,7 +84,7 @@ key    = W.Sat formatted "2006-01"
 state  = SSM read; if state.month != key → reset phase/message/options, keep past_ideas
 
 phase == ""       && pollDay <= today < summaryDay   → SEND POLL   (pollDay = Sat-7)
-phase == "polled" && summaryDay <= today <= Sat      → SUMMARIZE   (summaryDay = Sat-2)
+phase == "polled" && summaryDay <= today <= Sat      → SUMMARIZE   (summaryDay = Sat-1)
 otherwise                                            → NOOP
 ```
 
