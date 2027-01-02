@@ -134,18 +134,18 @@ func TestRun_SendsPollWithIdea(t *testing.T) {
 	if len(i.in.PastIdeas) != 1 || i.in.PastIdeas[0] != "old" {
 		t.Errorf("generator should see previous ideas: %+v", i.in)
 	}
-	if !i.in.From.Equal(d(2026, 10, 30)) || !i.in.To.Equal(d(2026, 11, 15)) {
-		t.Errorf("idea window should be meetup Fri..Sun+14d: %v..%v", i.in.From, i.in.To)
+	if !i.in.From.Equal(d(2026, 10, 30).Add(13*time.Hour)) || !i.in.To.Equal(d(2026, 11, 15)) {
+		t.Errorf("idea window should be meetup Fri 1pm..Sun+14d: %v..%v", i.in.From, i.in.To)
 	}
 }
 
 func TestRun_LatePollIdeaWindowStillStartsOnMeetupFriday(t *testing.T) {
 	i := &fakeIdeas{idea: "x"}
-	if res := Run(context.Background(), deps(&fakeBot{}, &memStore{}, i), tick(2026, 10, 27)); res.Step != "send_poll" {
+	if res := Run(context.Background(), deps(&fakeBot{}, &memStore{}, i), tick(2026, 10, 29)); res.Step != "send_poll" { // last poll-window day
 		t.Fatalf("res=%+v", res)
 	}
-	if !i.in.From.Equal(d(2026, 10, 30)) {
-		t.Errorf("From = %v, want the meetup Friday", i.in.From)
+	if !i.in.From.Equal(d(2026, 10, 30).Add(13 * time.Hour)) {
+		t.Errorf("From = %v, want 1pm on the meetup Friday", i.in.From)
 	}
 }
 
@@ -415,7 +415,8 @@ func TestRun_SummaryShowsIdeaDetailsOnlyWhenIdeaWins(t *testing.T) {
 
 func TestRun_PassesWindowedEventsToIdeaGenerator(t *testing.T) {
 	ev := &fakeEvents{events: []models.Event{
-		{Name: "Too early", StartTime: d(2026, 10, 29).Add(18 * time.Hour)}, // Thursday evening
+		{Name: "Too early", StartTime: d(2026, 10, 29).Add(18 * time.Hour)},    // Thursday evening
+		{Name: "Fri breakfast", StartTime: d(2026, 10, 30).Add(9 * time.Hour)}, // before the summary-day cutoff
 		{Name: "Tech Social", StartTime: d(2026, 10, 30).Add(18 * time.Hour), Venue: "Hub", URL: "https://x"},
 		{Name: "Too late", StartTime: d(2026, 11, 16)},
 	}}

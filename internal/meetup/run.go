@@ -135,9 +135,9 @@ func Run(ctx context.Context, deps Deps, now time.Time) Result {
 func sendPoll(ctx context.Context, deps Deps, today time.Time, w Weekend, st State) Result {
 	var idea Idea
 	if deps.Ideas != nil {
-		// From the meetup Friday (the summary day; the prompt keeps that day's
-		// pick after the 10-11am announcement) to 2 weeks after the weekend.
-		from, to := w.Fri, w.Sun.AddDate(0, 0, 14)
+		// From 1pm on the meetup Friday (after the 10-11am summary) to 2 weeks
+		// after the weekend. Fridays never have a DST switch, so Add is exact.
+		from, to := w.Fri.Add(13*time.Hour), w.Sun.AddDate(0, 0, 14)
 		var events []models.Event
 		if eventMonth(deps) {
 			events = upcomingEvents(deps, today, from, to)

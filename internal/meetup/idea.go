@@ -76,7 +76,7 @@ Reply with exactly two parts, no quotes, no emoji:
 
 Rules for the option:
 - You may pick ANY date inside the given window, not only the meetup weekend.
-- On the first day of the window, start no earlier than 1pm.
+- Nothing may start before the window's start time.
 - If a list of real upcoming local events is given, pick one of them for the group to attend together (a tech meetup, talk, workshop, social, demo night, festival, market); a listed tech meetup or talk is fine even though it is seated. Keep its real name, date, start time, and venue. Only if every listed event is clearly unworkable for a group, come up with an activity of your own.
 - If no list is given, come up with an activity of your own, ideally on the meetup weekend. Do not invent dated events or festivals; pick a place that is open on that day.
 - Give an approximate start time, or a time range for a longer activity.
@@ -100,7 +100,7 @@ func (c *ClaudeIdeas) Generate(ctx context.Context, in IdeaInput) (Idea, error) 
 	fmt.Fprintf(&user, "Meetup weekend: Friday %s, Saturday %s, Sunday %s (%d).\n",
 		DateText(w.Fri), DateText(w.Sat), DateText(w.Sun), w.Sat.Year())
 	if !in.From.IsZero() && !in.To.IsZero() {
-		fmt.Fprintf(&user, "Allowed date window for your pick: %s to %s.\n", in.From.Format("Mon Jan 2"), in.To.Format("Mon Jan 2"))
+		fmt.Fprintf(&user, "Allowed date window for your pick: %s to %s.\n", in.From.Format("Mon Jan 2 3pm"), in.To.Format("Mon Jan 2"))
 	}
 	fmt.Fprintf(&user, "Season: %s.\n", Season(w.Sat.Month()))
 	if in.Conditions != "" {

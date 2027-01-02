@@ -51,7 +51,7 @@ inbound path entirely.
 | Existing day-of-week poll | Absorbed and removed. |
 | Number of polls | One, multi-select, non-anonymous, Ukrainian. |
 | Anchor | S = last Saturday of the month. Fri = S-1, Sun = S+1. |
-| Schedule | Daily EventBridge tick at 16:00 UTC; code decides. Poll on S-7 (Saturday). Summary on S-1 (Friday, 10–11am local). |
+| Schedule | Daily EventBridge tick at 16:00 UTC, retry at 19:00 UTC; code decides. Poll on S-7 (Saturday). Summary on S-1 (Friday, 10–11am local). |
 | Winner | Most votes excluding "без мене". Tie → earliest option. Fewer than **4** votes → skip month. |
 | Summary | Posted as a message; pinned when there is a winner. |
 | AI idea | Newest `claude-haiku-*` from the Models API (fallback `claude-haiku-4-5`). Inputs: Winnipeg, the three dates, month/season, past ideas. Output: `<slot> — <activity>`, Ukrainian, short. Must not mention season or weather. On error the poll ships without it. |

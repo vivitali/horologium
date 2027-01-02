@@ -73,8 +73,8 @@ func TestNextStep(t *testing.T) {
 		{"missed summary day", d(2026, 10, 31), PhasePolled, StepSummarize},
 		{"summary day but never polled", d(2026, 10, 30), PhaseNew, StepNone},
 		{"after Saturday", d(2026, 11, 1), PhasePolled, StepNone},
-		{"done", d(2026, 10, 29), PhaseDone, StepNone},
-		{"stopped is not a window decision", d(2026, 10, 29), PhaseStopped, StepNone},
+		{"done", d(2026, 10, 30), PhaseDone, StepNone},
+		{"stopped is not a window decision", d(2026, 10, 30), PhaseStopped, StepNone},
 	}
 	for _, c := range cases {
 		if got := NextStep(c.today, w, c.phase); got != c.want {
