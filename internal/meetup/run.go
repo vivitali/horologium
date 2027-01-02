@@ -171,7 +171,7 @@ func sendPoll(ctx context.Context, deps Deps, today time.Time, w Weekend, st Sta
 	if err := putWithRetry(ctx, deps, st); err != nil {
 		// The poll is out but we lost track of it; the next tick would send
 		// another. Tell the group so a human can intervene.
-		alert(deps, fmt.Sprintf("⚠️ meetup bot: poll %d sent but state write failed (%v). Next tick may repeat the poll; please check SSM.", id, err))
+		alert(deps, fmt.Sprintf("⚠️ meetup bot: poll %d sent but state write failed (%v). The next tick (within hours) may repeat the poll; please check SSM.", id, err))
 		return fail(StepSendPoll.String(), "poll %d sent but state write failed: %v", id, err)
 	}
 	return Result{Success: true, Step: StepSendPoll.String(), Month: w.Key(), PollMessageID: id}
@@ -322,6 +322,7 @@ func summarize(ctx context.Context, deps Deps, st State) Result {
 	}
 	st.Phase = PhaseDone
 	if err := putWithRetry(ctx, deps, st); err != nil {
+		alert(deps, fmt.Sprintf("⚠️ meetup bot: %s summary posted but state write failed (%v). The next tick may post it again; please check SSM.", st.Month, err))
 		return fail(StepSummarize.String(), "summary posted but state write failed: %v", err)
 	}
 	return res

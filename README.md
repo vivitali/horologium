@@ -68,7 +68,7 @@ The Lambda is invoked on a schedule by AWS EventBridge — no GitHub Actions, no
 - `winnipeg-events-weekly` — Mondays at 14:00 UTC (9 AM CST)
 - `winnipeg-annual-scrape-monthly` — 1st of each month at 13:00 UTC
 - `winnipeg-meetup-daily` — every day at 16:00 UTC (10 AM CST / 11 AM CDT), plus a
-  19:00 UTC retry that does nothing unless the first tick failed; the
+  17:00 UTC retry that does nothing unless the first tick failed; the
   meetup bot acts only on the poll day (last Saturday − 7) and the summary day
   (last Saturday − 1, the Friday)
 
@@ -242,7 +242,7 @@ EventBridge (monthly 1st 13:00 UTC) ─┴─▶ Lambda winnipeg-tech-events (Go
                                            ├─▶ SSM /winnipeg-tech-events/annual-events
                                            └─▶ Telegram Bot API (weekly digest)
 
-EventBridge (daily 16:00 UTC) ─────────▶ Lambda winnipeg-meetup-bot (Go, provided.al2023)
+EventBridge (daily 16:00+17:00 UTC) ───▶ Lambda winnipeg-meetup-bot (Go, provided.al2023)
                                            ├─▶ SSM /winnipeg-tech-events/meetup-state
                                            ├─▶ Anthropic API (claude-haiku-4-5, poll day only)
                                            └─▶ Telegram Bot API: sendPoll / stopPoll / sendMessage / pinChatMessage

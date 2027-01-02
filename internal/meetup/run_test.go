@@ -387,6 +387,14 @@ func TestRun_StopSucceedsWriteFailsAlerts(t *testing.T) {
 	}
 }
 
+func TestRun_SummaryPostedWriteFailsAlerts(t *testing.T) {
+	b, s := &fakeBot{}, &memStore{st: stoppedState(), putErr: errors.New("ssm down")}
+	res := Run(context.Background(), deps(b, s, &fakeIdeas{}), tick(2026, 10, 30))
+	if res.Success || !strings.Contains(b.sentText, "summary posted but state write failed") {
+		t.Errorf("res=%+v sent=%q", res, b.sentText)
+	}
+}
+
 func TestPutWithRetry_StopsOnCancelledContext(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	s := &memStore{putErr: errors.New("down")}
